@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IRENA - SCL-90-R Testi</title>
+    <style>
+        :root { --primary: #1e293b; --accent: #334155; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; display: flex; justify-content: center; min-height: 100vh; }
+        #app-container { width: 100%; max-width: 500px; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .logo-header { padding: 20px; text-align: center; background: white; border-bottom: 1px solid #f1f5f9; }
+        .content { padding: 25px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; color: var(--accent); }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; font-size: 1rem; }
+        .q-text { font-size: 1.25rem; font-weight: 600; text-align: center; margin-bottom: 30px; line-height: 1.4; color: #0f172a; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+        .options { display: grid; gap: 10px; }
+        .btn { padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; font-size: 1rem; cursor: pointer; font-weight: 500; transition: 0.2s; -webkit-tap-highlight-color: transparent; }
+        .btn:active { background: #f1f5f9; transform: scale(0.98); }
+        .btn-main { background: var(--primary); color: white; border: none; font-weight: bold; width: 100%; margin-top: 10px; padding: 18px; border-radius: 12px; cursor: pointer; }
+        #result-screen { display: none; padding: 20px; text-align: left; }
+        .info-card { background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0; font-size: 0.9rem; line-height: 1.6; }
+        .instr-box { background: #fffbeb; border: 1px solid #fef3c7; color: #92400e; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-weight: bold; text-align: center; font-size: 0.9rem; }
+        .thanks-note { text-align: center; margin-top: 30px; padding: 20px; border-top: 1px dashed #cbd5e0; }
+        @media print { .no-print { display: none; } #result-screen { display: block !important; } body { padding: 0; } #app-container { box-shadow: none; width: 100%; max-width: 100%; border-radius: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div class="logo-header no-print">
+        <div style="font-size: 1.5rem; font-weight: bold; color: #1e293b; letter-spacing: 2px;">IRENA</div>
+        <div style="font-size: 0.7rem; color: #64748b; letter-spacing: 1px;">PSİKOLOJİK DANIŞMANLIK</div>
+    </div>
+
+    <div id="intro-screen" class="content">
+        <h3 style="text-align:center; color: var(--primary); margin-top:0;">Danışan Bilgi Formu</h3>
+        <div class="form-group"><label>Ad Soyad</label><input type="text" id="u-name"></div>
+        <div class="form-group"><label>Yaş</label><input type="number" id="u-age"></div>
+        <div class="form-group">
+            <label>Cinsiyet</label>
+            <select id="u-gender"><option value="">Seçiniz</option><option>Erkek</option><option>Kadın</option></select>
+        </div>
+        <div class="form-group"><label>Meslek</label><input type="text" id="u-job"></div>
+        <button class="btn btn-main" onclick="startApp()">Teste Başla</button>
+    </div>
+
+    <div id="quiz-screen" class="content" style="display:none;">
+        <div id="q-count" style="text-align:center; color:#94a3b8; font-size:0.8rem; margin-bottom:10px;"></div>
+        <div id="q-text" class="q-text"></div>
+        <div class="options">
+            <button class="btn" onclick="next(0, 'Hiç')">0 - Hiç</button>
+            <button class="btn" onclick="next(1, 'Çok Az')">1 - Çok Az</button>
+            <button class="btn" onclick="next(2, 'Orta Derecede')">2 - Orta Derecede</button>
+            <button class="btn" onclick="next(3, 'Oldukça Fazla')">3 - Oldukça Fazla</button>
+            <button class="btn" onclick="next(4, 'İleri Derecede')">4 - İleri Derecede</button>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="logo-header" style="border:none;">
+            <div style="font-size: 1.8rem; font-weight: bold; color: #1e293b;">IRENA</div>
+            <div style="font-size: 0.8rem; color: #64748b;">PSİKOLOJİK DANIŞMANLIK</div>
+        </div>
+        <h2 style="text-align:center; margin: 10px 0;">SCL-90-R Sonuç Raporu</h2>
+        <div class="instr-box no-print">Lütfen aşağıdaki butona basarak sonuçları PDF olarak indiriniz ve tarafımıza iletiniz.</div>
+        <div id="u-info" class="info-card"></div>
+        <div style="background:#f1f5f9; padding:15px; border-radius:10px; margin-bottom:20px; border: 1px solid #cbd5e0;">
+            <strong>Belirti Ortalaması (GSI):</strong> <span id="res-gsi"></span><br>
+            <strong>Toplam Puan:</strong> <span id="res-total"></span>
+        </div>
+        <div id="res-details" style="font-size:0.8rem; line-height:1.5; color:#334155;"></div>
+        <div class="thanks-note">
+            <p>Değerli vaktinizi ayırdığınız için teşekkür ederiz.</p>
+            <div style="font-weight: bold; color: var(--primary); font-size: 1.2rem;">IRENA PSİKOLOJİK DANIŞMANLIK</div>
+            <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 5px;">Sağlıklı Günler Dileriz.</div>
+        </div>
+        <button class="btn btn-main no-print" onclick="window.print()">Sonuçları PDF Olarak İndir</button>
+    </div>
+</div>
+
+<script>
+    const qs = ["Baş ağrısı", "Sinirlilik ya da içinin titremesi", "Zihinden atamadığınız tekrarlayan, hoşa gitmeyen düşünceler", "Baygınlık ya da baş dönmesi", "Cinsel arzu ve ilginin kaybı", "Başkaları tarafından eleştirilme duygusu", "Herhangi bir kimsenin düşüncelerinizi kontrol edebileceği fikri", "Sorunlarınızdan pek çoğu için başkalarının suçlanması gerektiği duygusu", "Olayları anımsamada güçlük", "Dikkatsizlik ya da sakarlıkla ilgili düşünceler", "Kolayca gücenme, rahatsız olma hissi", "Göğüs ya da kalp bölgesinde ağrılar", "Caddelerde veya açık alanlarda korku hissi", "Enerjinizde azalma veya yavaşlama hali", "Yaşamınızın sonlanması düşünceleri", "Başka kişilerin duymadıkları sesleri duyma", "Titreme", "Çoğu kişiye güvenilmemesi gerektiği hissi", "İştah azalması", "Kolayca ağlama", "Karşı cinsten kişilerle utangaçlık ve rahatsızlık hissi", "Tuzağa düşürülmüş veya yakalanmış olma hissi", "Bir neden olmaksızın aniden korkuya kapılma", "Kontrol edilemeyen öfke patlamaları", "Evden dışarı yalnız çıkma korkusu", "Olanlar için kendisini suçlama", "Belin alt kısmında ağrılar", "İşlerin yapılmasında erteleme duygusu", "Yalnızlık hissi", "Karamsarlık hissi", "Her şey için çok fazla endişe duyma", "Her şeye karşı ilgisizlik hali", "Korku hissi", "Duygularınızın kolayca incitilebilmesi hali", "Diğer insanların sizin özel düşüncelerinizi bilmesi", "Başkalarının sizi anlamadığı veya hissedemeyeceği duygusu", "Başkalarının sizi sevmediği ya da dostça olmayan davranışlar gösterdiği hissi", "İşlerin doğru yapıldığından emin olmak için çok yavaş yapmak", "Kalbin çok hızlı çarpması", "Bulantı ve midede rahatsızlık hissi", "Kendini başkalarından aşağı görme", "Adale (kas) ağrıları", "Başkalarının sizi gözlediği veya hakkınızda konuştuğu hissi", "Uykuya dalmada güçlük", "Yaptığınız işleri bir ya da birkaç kez kontrol etme", "Karar vermede güçlük", "Otobüs, tren, metro gibi araçlarla yolculuk etme korkusu", "Nefes almada güçlük", "Soğuk veya sıcak basması", "Sizi korkutan belirli uğraş, yer veya nesnelerden kaçınma durumu", "Hiç bir şey düşünmeme hali", "Bedeninizin bazı kısımlarında uyuşma, karıncalanma olması", "Boğazınıza bir yumru takınmış hissi", "Gelecek konusunda ümitsizlik", "Düşüncelerinizi bir konuya yoğunlaştırmada güçlük", "Bedeninizin çeşitli kısımlarında zayıflık hissi", "Gerginlik veya coşku hissi", "Kol ve bacaklarda ağırlık hissi", "Ölüm ya da ölme düşünceleri", "Aşırı yemek yeme", "İnsanlar size baktığı veya hakkınızda konuştuğu zaman rahatsızlık duyma", "Size ait olmayan düşüncelere sahip olma", "Bir başkasına vurmak, zarar vermek, yaralamak dürtülerinin olması", "Sabahın erken saatlerinde uyanma", "Yıkanma, sayma, dokunma gibi bazı hareketleri yineleme hali", "Uykuda huzursuzluk, rahat uyuyamama", "Bazı şeyleri kırıp dökme hissi", "Başkalarının paylaşıp kabul etmediği inanç ve düşüncelerin olması", "Başkalarının yanında kendini çok sıkılgan hissetme", "Çarşı, sinema gibi kalabalık yerlerde rahatsızlık hissi", "Her şeyin bir yük gibi görünmesi", "Dehşet ve panik nöbetleri", "Toplum içinde yer, içerken huzursuzluk hissi", "Sık sık tartışmaya girme", "Yalnız bırakıldığınızda sinirlilik hali", "Başkalarının sizi başarılarınız için yeterince takdir etmediği duygusu", "Başkalarıyla birlikte olunan durumlarda bile yalnızlık hissetme", "Yerinizde duramayacak ölçüde rahatsızlık hissetme", "Değersizlik duygusu", "Size kötü bir şey olacakmış hissi", "Bağırma ya da eşyaları fırlatma", "Topluluk içinde bayılacağınız korkusu", "Eğer izin verirseniz insanların sizi sömüreceği duygusu", "Cinsiyet konusunda sizi çok rahatsız eden düşüncelerin olması", "Günahlarınızdan dolayı cezalandırılmanız gerektiği düşüncesi", "Korkutucu türden düşünce ve hayaller", "Bedeninizin ciddi bir rahatsızlık olduğu düşüncesi", "Başka bir kişiye karşı asla yakınlık duymama", "Suçluluk duygusu", "Aklınızda bir bozukluğun olduğu düşüncesi"];
+    let cur = 0, score = 0, log = [], user = {};
+    function startApp() {
+        user = { n: document.getElementById('u-name').value || "Belirtilmedi", a: document.getElementById('u-age').value || "-", g: document.getElementById('u-gender').value || "-", j: document.getElementById('u-job').value || "-" };
+        document.getElementById('intro-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'flex';
+        render();
+    }
+    function render() {
+        document.getElementById('q-count').innerText = `Soru ${cur + 1} / 90`;
+        document.getElementById('q-text').innerText = qs[cur];
+    }
+    function next(s, l) {
+        score += s;
+        log.push(`${cur + 1}. ${qs[cur]}: ${s} (${l})`);
+        cur++;
+        if (cur < 90) render(); else done();
+    }
+    function done() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('u-info').innerHTML = `<strong>Danışan:</strong> ${user.n} | <strong>Yaş/Cinsiyet:</strong> ${user.a} - ${user.g}<br><strong>Meslek:</strong> ${user.j} | <strong>Tarih:</strong> ${new Date().toLocaleString('tr-TR')}`;
+        document.getElementById('res-total').innerText = score;
+        document.getElementById('res-gsi').innerText = (score / 90).toFixed(2);
+        document.getElementById('res-details').innerHTML = log.join('<br>');
+    }
+</script>
+</body>
+</html>
